@@ -66,7 +66,7 @@ portafy/
 ### Root Level
 - `pnpm dev` - Start all development servers
 - `pnpm build` - Build all applications
-- `pnpm dev:server` - Start server only (port 3000)
+- `pnpm dev:server` - Start server only (port 3002)
 - `pnpm dev:web` - Start web only (port 3001)
 
 ### Database (Server)
@@ -184,7 +184,7 @@ Better Auth is configured with:
 - Use Drizzle Studio to inspect database changes
 - Check browser console for API errors
 - Use VS Code tasks to start development servers
-- Monitor both server (3000) and web (3001) console outputs
+- Monitor both server (3002) and web (3001) console outputs
 
 ## 📋 Environment Variables
 
@@ -192,13 +192,13 @@ Better Auth is configured with:
 ```bash
 DATABASE_URL=postgresql://...          # Neon PostgreSQL URL
 BETTER_AUTH_SECRET=...                # Auth secret key
-BETTER_AUTH_URL=http://localhost:3000 # Auth base URL
+BETTER_AUTH_URL=http://localhost:3002 # Auth base URL
 CORS_ORIGIN=http://localhost:3001     # Frontend URL
 ```
 
 ### Web (.env)
 ```bash
-NEXT_PUBLIC_SERVER_URL=http://localhost:3000  # Backend URL
+NEXT_PUBLIC_SERVER_URL=http://localhost:3002  # Backend URL
 NEXT_PUBLIC_APP_URL=http://localhost:3001     # Frontend URL
 NEXT_PUBLIC_APP_NAME=Portafy                  # App name
 ```
