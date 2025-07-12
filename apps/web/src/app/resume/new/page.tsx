@@ -16,7 +16,7 @@ export default function NewResumePage() {
   const templateId = searchParams.get('template');
   
   const { data: session, isPending } = authClient.useSession();
-  const templates = useQuery(orpc.template.list.queryOptions({ type: "resume" }));
+  const templates = useQuery(orpc.template.list.queryOptions({ input: { type: "resume" } }));
 
   useEffect(() => {
     if (!session && !isPending) {
