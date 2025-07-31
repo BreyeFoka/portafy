@@ -10,8 +10,8 @@ import { Crown, FileText } from "lucide-react";
 
 export default function TemplatesPage() {
   const { data: session } = authClient.useSession();
-  const resumeTemplates = useQuery(orpc.template.list.queryOptions({ type: "resume" }));
-  const portfolioTemplates = useQuery(orpc.template.list.queryOptions({ type: "portfolio" }));
+  const resumeTemplates = useQuery(orpc.template.list.queryOptions({ input: { type: "resume" } }));
+  const portfolioTemplates = useQuery(orpc.template.list.queryOptions({ input: { type: "portfolio" } }));
 
   const TemplateCard = ({ template }: { template: any }) => (
     <Card className="hover:shadow-lg transition-shadow">
