@@ -2,6 +2,8 @@ import { protectedProcedure, publicProcedure } from "../lib/orpc";
 import { resumeRouter } from "./resume";
 import { userRouter } from "./user";
 import { templateRouter } from "./template";
+import { coverLetterRouter } from "./cover-letter";
+import { portfolioRouter } from "./portfolio";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -18,6 +20,8 @@ export const appRouter = {
   resume: resumeRouter,
   user: userRouter,
   template: templateRouter,
+  coverLetter: coverLetterRouter,
+  portfolio: portfolioRouter,
 };
 
 export type AppRouter = typeof appRouter;
