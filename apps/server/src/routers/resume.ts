@@ -11,6 +11,8 @@ import {
   securePhoneSchema,
   uuidSchema 
 } from "../lib/validation";
+import { optimizedQuery } from "../lib/database-optimizer";
+import { sanitizeError } from "../lib/error-sanitizer";
 
 // Enhanced input validation schemas with security considerations
 const createResumeSchema = z.object({
@@ -72,165 +74,234 @@ const updateResumeSchema = z.object({
 export const resumeRouter = {
   // Get all resumes for current user
   list: protectedProcedure.handler(async ({ context }) => {
-    const resumes = await db
-      .select()
-      .from(resume)
-      .where(eq(resume.userId, context.session.user.id))
-      .orderBy(desc(resume.updatedAt));
-    
-    return resumes;
+    try {
+      const resumes = await optimizedQuery(
+        "resume_list",
+        () => db
+          .select()
+          .from(resume)
+          .where(eq(resume.userId, (context.session?.user as any)?.id))
+          .orderBy(desc(resume.updatedAt))
+      );
+      
+      return resumes;
+    } catch (error) {
+      throw sanitizeError(error, { 
+        userId: (context.session?.user as any)?.id,
+        endpoint: "resume_list"
+      });
+    }
   }),
 
   // Get a specific resume
   get: protectedProcedure
     .input(z.object({ id: uuidSchema }))
     .handler(async ({ input, context }) => {
-      const [resumeData] = await db
-        .select()
-        .from(resume)
-        .where(
-          and(
-            eq(resume.id, input.id),
-            eq(resume.userId, context.session.user.id)
-          )
+      try {
+        const [resumeData] = await optimizedQuery(
+          "resume_get",
+          () => db
+            .select()
+            .from(resume)
+            .where(
+              and(
+                eq(resume.id, input.id),
+                eq(resume.userId, (context.session?.user as any)?.id)
+              )
+            )
         );
 
-      if (!resumeData) {
-        throw new Error("Resume not found or access denied");
-      }
+        if (!resumeData) {
+          throw new Error("Resume not found or access denied");
+        }
 
-      return resumeData;
+        return resumeData;
+      } catch (error) {
+        throw sanitizeError(error, { 
+          userId: (context.session?.user as any)?.id,
+          endpoint: "resume_get"
+        });
+      }
     }),
 
   // Create a new resume
   create: protectedProcedure
     .input(createResumeSchema)
     .handler(async ({ input, context }) => {
-      // Additional security checks could go here
-      // e.g., rate limiting, subscription limits, etc.
-      
-      const [newResume] = await db
-        .insert(resume)
-        .values({
-          ...input,
-          userId: context.session.user.id,
-          personalInfo: input.personalInfo,
-        })
-        .returning();
+      try {
+        // Additional security checks could go here
+        // e.g., rate limiting, subscription limits, etc.
+        
+        const [newResume] = await optimizedQuery(
+          "resume_create",
+          () => db
+            .insert(resume)
+            .values({
+              ...input,
+              userId: (context.session?.user as any)?.id,
+              personalInfo: input.personalInfo,
+            })
+            .returning()
+        );
 
-      return newResume;
+        return newResume;
+      } catch (error) {
+        throw sanitizeError(error, { 
+          userId: (context.session?.user as any)?.id,
+          endpoint: "resume_create"
+        });
+      }
     }),
 
   // Update an existing resume
   update: protectedProcedure
     .input(updateResumeSchema)
     .handler(async ({ input, context }) => {
-      const { id, ...updateData } = input;
-      
-      // Verify ownership before update
-      const [existingResume] = await db
-        .select()
-        .from(resume)
-        .where(
-          and(
-            eq(resume.id, id),
-            eq(resume.userId, context.session.user.id)
-          )
+      try {
+        const { id, ...updateData } = input;
+        
+        // Verify ownership before update
+        const [existingResume] = await optimizedQuery(
+          "resume_existence_check",
+          () => db
+            .select()
+            .from(resume)
+            .where(
+              and(
+                eq(resume.id, id),
+                eq(resume.userId, (context.session?.user as any)?.id)
+              )
+            )
         );
 
-      if (!existingResume) {
-        throw new Error("Resume not found or access denied");
-      }
-      
-      const [updatedResume] = await db
-        .update(resume)
-        .set({
-          ...updateData,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(resume.id, id),
-            eq(resume.userId, context.session.user.id)
-          )
-        )
-        .returning();
+        if (!existingResume) {
+          throw new Error("Resume not found or access denied");
+        }
+        
+        const [updatedResume] = await optimizedQuery(
+          "resume_update",
+          () => db
+            .update(resume)
+            .set({
+              ...updateData,
+              updatedAt: new Date(),
+            })
+            .where(
+              and(
+                eq(resume.id, id),
+                eq(resume.userId, (context.session?.user as any)?.id)
+              )
+            )
+            .returning()
+        );
 
-      if (!updatedResume) {
-        throw new Error("Resume not found or unauthorized");
-      }
+        if (!updatedResume) {
+          throw new Error("Resume not found or unauthorized");
+        }
 
-      return updatedResume;
+        return updatedResume;
+      } catch (error) {
+        throw sanitizeError(error, { 
+          userId: (context.session?.user as any)?.id,
+          endpoint: "resume_update"
+        });
+      }
     }),
 
   // Delete a resume
   delete: protectedProcedure
     .input(z.object({ id: uuidSchema }))
     .handler(async ({ input, context }) => {
-      // Verify ownership before deletion
-      const [existingResume] = await db
-        .select()
-        .from(resume)
-        .where(
-          and(
-            eq(resume.id, input.id),
-            eq(resume.userId, context.session.user.id)
-          )
+      try {
+        // Verify ownership before deletion
+        const [existingResume] = await optimizedQuery(
+          "resume_delete_check",
+          () => db
+            .select()
+            .from(resume)
+            .where(
+              and(
+                eq(resume.id, input.id),
+                eq(resume.userId, (context.session?.user as any)?.id)
+              )
+            )
         );
 
-      if (!existingResume) {
-        throw new Error("Resume not found or access denied");
+        if (!existingResume) {
+          throw new Error("Resume not found or access denied");
+        }
+
+        const [deletedResume] = await optimizedQuery(
+          "resume_delete",
+          () => db
+            .delete(resume)
+            .where(
+              and(
+                eq(resume.id, input.id),
+                eq(resume.userId, (context.session?.user as any)?.id)
+              )
+            )
+            .returning()
+        );
+
+        if (!deletedResume) {
+          throw new Error("Resume not found or unauthorized");
+        }
+
+        return { success: true, message: "Resume deleted successfully" };
+      } catch (error) {
+        throw sanitizeError(error, { 
+          userId: (context.session?.user as any)?.id,
+          endpoint: "resume_delete"
+        });
       }
-
-      const [deletedResume] = await db
-        .delete(resume)
-        .where(
-          and(
-            eq(resume.id, input.id),
-            eq(resume.userId, context.session.user.id)
-          )
-        )
-        .returning();
-
-      if (!deletedResume) {
-        throw new Error("Resume not found or unauthorized");
-      }
-
-      return { success: true, message: "Resume deleted successfully" };
     }),
 
   // Duplicate a resume
   duplicate: protectedProcedure
     .input(z.object({ id: uuidSchema }))
     .handler(async ({ input, context }) => {
-      const [originalResume] = await db
-        .select()
-        .from(resume)
-        .where(
-          and(
-            eq(resume.id, input.id),
-            eq(resume.userId, context.session.user.id)
-          )
+      try {
+        const [originalResume] = await optimizedQuery(
+          "resume_duplicate_fetch",
+          () => db
+            .select()
+            .from(resume)
+            .where(
+              and(
+                eq(resume.id, input.id),
+                eq(resume.userId, (context.session?.user as any)?.id)
+              )
+            )
         );
 
-      if (!originalResume) {
-        throw new Error("Resume not found or access denied");
+        if (!originalResume) {
+          throw new Error("Resume not found or access denied");
+        }
+
+        const [duplicatedResume] = await optimizedQuery(
+          "resume_duplicate_create",
+          () => db
+            .insert(resume)
+            .values({
+              ...originalResume,
+              id: undefined, // Let the database generate a new ID
+              title: `${originalResume.title} (Copy)`,
+              status: "draft",
+              downloadCount: 0,
+              lastExportedAt: null,
+              createdAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .returning()
+        );
+
+        return duplicatedResume;
+      } catch (error) {
+        throw sanitizeError(error, { 
+          userId: (context.session?.user as any)?.id,
+          endpoint: "resume_duplicate"
+        });
       }
-
-      const [duplicatedResume] = await db
-        .insert(resume)
-        .values({
-          ...originalResume,
-          id: undefined, // Let the database generate a new ID
-          title: `${originalResume.title} (Copy)`,
-          status: "draft",
-          downloadCount: 0,
-          lastExportedAt: null,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .returning();
-
-      return duplicatedResume;
     }),
 };

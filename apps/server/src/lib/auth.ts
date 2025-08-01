@@ -21,7 +21,7 @@ export const auth = betterAuth({
   ],
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false, // Set to true in production
+    requireEmailVerification: process.env.NODE_ENV === 'production', // Enable in production
     minPasswordLength: 8,
     maxPasswordLength: 128,
   },
@@ -40,11 +40,15 @@ export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day
+    cookieCache: {
+      enabled: true,
+      maxAge: 300, // 5 minutes
+    },
   },
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   
-  // Additional security options
+  // Enhanced security options
   advanced: {
     crossSubDomainCookies: {
       enabled: false, // Disable unless needed
@@ -53,7 +57,33 @@ export const auth = betterAuth({
       // Use crypto-secure ID generation
       return crypto.randomUUID();
     },
+    useSecureCookies: process.env.NODE_ENV === 'production',
+    defaultCookieAttributes: {
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      sameSite: 'strict' as const,
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    },
   },
+  
+  // Rate limiting configuration
+  rateLimit: {
+    enabled: true,
+    window: 60 * 1000, // 1 minute
+    max: 10, // 10 attempts per minute
+    storage: "memory", // Use Redis in production
+  },
+  
+  // Account security features
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google", "github"],
+    },
+  },
+  
+  // Plugin configuration for additional security
+  plugins: [],
 });
 
 
