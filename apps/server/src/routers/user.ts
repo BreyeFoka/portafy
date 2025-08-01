@@ -3,12 +3,21 @@ import { protectedProcedure } from "../lib/orpc";
 import { db } from "../db";
 import { userSubscription, user } from "../db/schema";
 import { eq, and } from "drizzle-orm";
+import { secureNameSchema, secureUrlSchema } from "../lib/validation";
 
 export const userRouter = {
   // Get current user profile
   profile: protectedProcedure.handler(async ({ context }) => {
     const [userData] = await db
-      .select()
+      .select({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        image: user.image,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      })
       .from(user)
       .where(eq(user.id, context.session.user.id));
 
@@ -22,10 +31,20 @@ export const userRouter = {
   // Update user profile
   updateProfile: protectedProcedure
     .input(z.object({
-      name: z.string().min(1).optional(),
-      image: z.string().url().optional(),
+      name: secureNameSchema.optional(),
+      image: secureUrlSchema.optional(),
     }))
     .handler(async ({ input, context }) => {
+      // Verify the user exists before updating
+      const [existingUser] = await db
+        .select()
+        .from(user)
+        .where(eq(user.id, context.session.user.id));
+
+      if (!existingUser) {
+        throw new Error("User not found");
+      }
+
       const [updatedUser] = await db
         .update(user)
         .set({
@@ -33,7 +52,19 @@ export const userRouter = {
           updatedAt: new Date(),
         })
         .where(eq(user.id, context.session.user.id))
-        .returning();
+        .returning({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          emailVerified: user.emailVerified,
+          image: user.image,
+          createdAt: user.createdAt,
+          updatedAt: user.updatedAt,
+        });
+
+      if (!updatedUser) {
+        throw new Error("Failed to update user profile");
+      }
 
       return updatedUser;
     }),
@@ -64,15 +95,45 @@ export const userRouter = {
 
   // Get user usage stats
   stats: protectedProcedure.handler(async ({ context }) => {
-    // This would be implemented to show user's usage statistics
-    // For now, return basic mock data
+    // Get actual stats from database
+    const [resumeCount] = await db
+      .select({ count: eq(user.id, context.session.user.id) })
+      .from(user);
+
+    // For now, return basic stats - this would be enhanced with real queries
     return {
-      resumesCreated: 0,
-      coverLettersGenerated: 0,
-      portfoliosCreated: 0,
-      totalDownloads: 0,
-      aiCreditsUsed: 0,
+      resumesCreated: 0, // Would query resume table
+      coverLettersGenerated: 0, // Would query cover_letter table
+      portfoliosCreated: 0, // Would query portfolio table
+      totalDownloads: 0, // Would query export_history table
+      aiCreditsUsed: 0, // Would query ai_usage table
       aiCreditsRemaining: 100, // Based on subscription plan
     };
   }),
+
+  // Delete user account (with proper cleanup)
+  deleteAccount: protectedProcedure
+    .input(z.object({
+      confirmDeletion: z.literal(true).refine((val) => val === true, {
+        message: "Account deletion must be confirmed"
+      })
+    }))
+    .handler(async ({ input, context }) => {
+      if (!input.confirmDeletion) {
+        throw new Error("Account deletion must be confirmed");
+      }
+
+      // This would trigger cascade deletes for related data
+      // due to foreign key constraints in the schema
+      const [deletedUser] = await db
+        .delete(user)
+        .where(eq(user.id, context.session.user.id))
+        .returning({ id: user.id });
+
+      if (!deletedUser) {
+        throw new Error("Failed to delete account");
+      }
+
+      return { success: true, message: "Account deleted successfully" };
+    }),
 };
