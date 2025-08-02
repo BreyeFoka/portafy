@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Save, Download } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
+import { ExportComponent } from "@/components/export-component";
 
 export default function EditResumePage() {
   const router = useRouter();
@@ -344,6 +345,14 @@ export default function EditResumePage() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Export Section */}
+        <div className="space-y-6">
+          <ExportComponent 
+            resumeId={resumeId} 
+            resumeTitle={formData.title || resume.data?.title}
+          />
         </div>
       </div>
     </div>

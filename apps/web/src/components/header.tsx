@@ -14,6 +14,8 @@ export default function Header() {
     { to: "/", label: "Home" },
     { to: "/templates", label: "Templates" },
     { to: "/dashboard", label: "Dashboard" },
+    { to: "/cover-letters", label: "Cover Letters" },
+    { to: "/portfolios", label: "Portfolios" },
   ];
 
   return (

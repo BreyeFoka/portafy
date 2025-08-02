@@ -4,6 +4,8 @@ import { userRouter } from "./user";
 import { templateRouter } from "./template";
 import { coverLetterRouter } from "./cover-letter";
 import { portfolioRouter } from "./portfolio";
+import { exportRouter } from "./export";
+import { aiRouter } from "./ai";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -22,6 +24,8 @@ export const appRouter = {
   template: templateRouter,
   coverLetter: coverLetterRouter,
   portfolio: portfolioRouter,
+  export: exportRouter,
+  ai: aiRouter,
 };
 
 export type AppRouter = typeof appRouter;

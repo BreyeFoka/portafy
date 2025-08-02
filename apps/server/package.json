@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "db:push": "drizzle-kit push",
@@ -13,14 +13,25 @@
     "db:seed": "tsx src/db/seed/templates.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.57.0",
+    "@google/generative-ai": "^0.24.1",
     "@neondatabase/serverless": "^1.0.1",
     "@orpc/client": "^1.5.0",
     "@orpc/server": "^1.5.0",
+    "@react-pdf/renderer": "^4.3.0",
+    "@types/puppeteer": "^7.0.4",
+    "anthropic": "^0.0.0",
     "better-auth": "^1.2.10",
     "crypto": "^1.0.1",
     "dotenv": "^16.5.0",
     "drizzle-orm": "^0.44.2",
+    "html-pdf-node": "^1.0.8",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^3.0.1",
     "next": "15.3.0",
+    "openai": "^5.11.0",
+    "puppeteer": "^24.15.0",
+    "react-pdf": "^10.0.1",
     "zod": "^4.0.5"
   },
   "devDependencies": {

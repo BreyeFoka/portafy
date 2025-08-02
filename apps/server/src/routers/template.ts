@@ -35,7 +35,7 @@ export const templateRouter = {
 
         return templates;
       } catch (error) {
-        throw sanitizeError(error, { endpoint: "template_list" });
+        throw sanitizeError(error);
       }
     }),
 
@@ -63,7 +63,7 @@ export const templateRouter = {
 
         return templateData;
       } catch (error) {
-        throw sanitizeError(error, { endpoint: "template_get" });
+        throw sanitizeError(error);
       }
     }),
 

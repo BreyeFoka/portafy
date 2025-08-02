@@ -157,38 +157,42 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow opacity-75">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              Generate Cover Letter
-            </CardTitle>
-            <CardDescription>
-              AI-powered cover letter based on your resume
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" className="w-full" disabled>
-              Coming Soon
-            </Button>
-          </CardContent>
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+          <Link href="/cover-letters" className="block">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Generate Cover Letter
+              </CardTitle>
+              <CardDescription>
+                AI-powered cover letter based on your resume
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="outline" className="w-full">
+                View Cover Letters
+              </Button>
+            </CardContent>
+          </Link>
         </Card>
 
-        <Card className="cursor-pointer hover:shadow-lg transition-shadow opacity-75">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              Create Portfolio
-            </CardTitle>
-            <CardDescription>
-              Turn your resume into a beautiful online portfolio
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" className="w-full" disabled>
-              Coming Soon
-            </Button>
-          </CardContent>
+        <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+          <Link href="/portfolios" className="block">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Create Portfolio
+              </CardTitle>
+              <CardDescription>
+                Turn your resume into a beautiful online portfolio
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="outline" className="w-full">
+                View Portfolios
+              </Button>
+            </CardContent>
+          </Link>
         </Card>
       </div>
 
