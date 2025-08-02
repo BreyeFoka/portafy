@@ -3,6 +3,8 @@ import { protectedProcedure, publicProcedure } from "../lib/orpc";
 import { db } from "../db";
 import { template } from "../db/schema";
 import { eq, and } from "drizzle-orm";
+import { optimizedQuery } from "../lib/database-optimizer";
+import { sanitizeError } from "../lib/error-sanitizer";
 
 export const templateRouter = {
   // Get all available templates
@@ -12,43 +14,57 @@ export const templateRouter = {
       isPremium: z.boolean().optional(),
     }))
     .handler(async ({ input }) => {
-      const conditions = [eq(template.isActive, true)];
+      try {
+        const conditions = [eq(template.isActive, true)];
 
-      if (input.type) {
-        conditions.push(eq(template.type, input.type));
+        if (input.type) {
+          conditions.push(eq(template.type, input.type));
+        }
+
+        if (input.isPremium !== undefined) {
+          conditions.push(eq(template.isPremium, input.isPremium));
+        }
+
+        const templates = await optimizedQuery(
+          "template_list",
+          () => db
+            .select()
+            .from(template)
+            .where(and(...conditions))
+        );
+
+        return templates;
+      } catch (error) {
+        throw sanitizeError(error, { endpoint: "template_list" });
       }
-
-      if (input.isPremium !== undefined) {
-        conditions.push(eq(template.isPremium, input.isPremium));
-      }
-
-      const templates = await db
-        .select()
-        .from(template)
-        .where(and(...conditions));
-
-      return templates;
     }),
 
   // Get a specific template
   get: publicProcedure
     .input(z.object({ id: z.string() }))
     .handler(async ({ input }) => {
-      const [templateData] = await db
-        .select()
-        .from(template)
-        .where(
-          and(
-            eq(template.id, input.id),
-            eq(template.isActive, true)
-          )
+      try {
+        const [templateData] = await optimizedQuery(
+          "template_get",
+          () => db
+            .select()
+            .from(template)
+            .where(
+              and(
+                eq(template.id, input.id),
+                eq(template.isActive, true)
+              )
+            )
         );
 
-      if (!templateData) {
-        throw new Error("Template not found");
-      }
+        if (!templateData) {
+          throw new Error("Template not found");
+        }
 
-      return templateData;
+        return templateData;
+      } catch (error) {
+        throw sanitizeError(error, { endpoint: "template_get" });
+      }
     }),
 
   // Create a new template (admin only - for future use)
@@ -63,13 +79,23 @@ export const templateRouter = {
       previewImage: z.string().url().optional(),
       configSchema: z.any().optional(),
     }))
-    .handler(async ({ input }) => {
-      // TODO: Add admin role check
-      const [newTemplate] = await db
-        .insert(template)
-        .values(input)
-        .returning();
+    .handler(async ({ input, context }) => {
+      try {
+        // TODO: Add admin role check
+        const [newTemplate] = await optimizedQuery(
+          "template_create",
+          () => db
+            .insert(template)
+            .values(input)
+            .returning()
+        );
 
-      return newTemplate;
+        return newTemplate;
+      } catch (error) {
+        throw sanitizeError(error, { 
+          userId: (context.session?.user as any)?.id,
+          endpoint: "template_create"
+        });
+      }
     }),
 };

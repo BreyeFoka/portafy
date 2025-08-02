@@ -1,7 +1,7 @@
 "use client"
 import { authClient } from "@/lib/auth-client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { orpc } from "@/utils/orpc";
+import { orpc, client } from "@/utils/orpc";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export default function Dashboard() {
 
   // Mutations
   const deleteResume = useMutation({
-    mutationFn: (id: string) => orpc.resume.delete({ id }),
+    mutationFn: (id: string) => client.resume.delete({ id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['resume', 'list'] });
       toast.success("Resume deleted successfully");
@@ -35,7 +35,7 @@ export default function Dashboard() {
   });
 
   const duplicateResume = useMutation({
-    mutationFn: (id: string) => orpc.resume.duplicate({ id }),
+    mutationFn: (id: string) => client.resume.duplicate({ id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['resume', 'list'] });
       toast.success("Resume duplicated successfully");
