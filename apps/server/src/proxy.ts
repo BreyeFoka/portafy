@@ -5,7 +5,7 @@ import { csrfProtection, setCSRFToken } from "./lib/csrf";
 import { authLimiter, apiLimiter, createLimiter } from "./lib/rate-limiter";
 import { securityMonitor } from "./lib/security-monitor";
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const startTime = Date.now();
   const res = NextResponse.next();
   
