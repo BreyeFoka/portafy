@@ -1,67 +1,35 @@
-# portafy
+# Portafy
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines Next.js, Next, ORPC, and more.
+A builder for résumés, cover letters and simple portfolio pages. You fill in your details once, pick a template, and reuse them across documents.
 
-## Features
+## What's there
 
-- **TypeScript** - For type safety and improved developer experience
-- **Next.js** - Full-stack React framework
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **shadcn/ui** - Reusable UI components
-- **Next.js** - Full-stack React framework
-- **oRPC** - End-to-end type-safe APIs with OpenAPI integration
-- **Node.js** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **PostgreSQL** - Database engine
-- **Authentication** - Email & password authentication with Better Auth
-- **Turborepo** - Optimized monorepo build system
+- Résumés: create, edit, duplicate and delete, from a set of templates
+- Cover letters tied to a résumé, with a company, position and job description
+- Portfolio pages with their own short name (slug), which you can publish or hide
+- A dashboard with counts for each kind of document
+- Email sign-in
 
-## Getting Started
+## Status
 
-First, install the dependencies:
+Work in progress. The web app has the dashboard, templates and the résumé editor. The API also covers cover letters and portfolios, but their pages aren't built yet. "Generate with AI" for cover letters builds the prompt from the résumé and the job description, then saves placeholder text: it isn't connected to a model yet.
+
+## Stack
+
+Next.js for both the web app and the API, oRPC, PostgreSQL with Drizzle, and Better Auth, in a Turborepo monorepo.
+
+```
+apps/web      Next.js front end
+apps/server   API: résumés, cover letters, portfolios, templates, users
+```
+
+## Running it
 
 ```bash
 pnpm install
-```
-## Database Setup
-
-This project uses PostgreSQL with Drizzle ORM.
-
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
-
-3. Apply the schema to your database:
-```bash
+cp apps/server/.env.example apps/server/.env   # then fill it in
 pnpm db:push
-```
-
-
-Then, run the development server:
-
-```bash
 pnpm dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
-
-
-
-## Project Structure
-
-```
-portafy/
-├── apps/
-│   ├── web/         # Frontend application (Next.js)
-│   └── server/      # Backend API (Next, ORPC)
-```
-
-## Available Scripts
-
-- `pnpm dev`: Start all applications in development mode
-- `pnpm build`: Build all applications
-- `pnpm dev:web`: Start only the web application
-- `pnpm dev:server`: Start only the server
-- `pnpm check-types`: Check TypeScript types across all apps
-- `pnpm db:push`: Push schema changes to database
-- `pnpm db:studio`: Open database studio UI
+The web app runs on http://localhost:3001 and the API on http://localhost:3000.
