@@ -39,49 +39,25 @@ export async function validateRequest(
   try {
     // Check HTTP method
     if (!validationConfig.allowedMethods.includes(req.method)) {
-      return {
-        isValid: false,
-        error: createErrorResponse(
-          new Error(`Method ${req.method} not allowed`),
-          { method: req.method, endpoint: req.nextUrl.pathname }
-        ),
-      };
+      return reject(405, 'METHOD_NOT_ALLOWED', `Method ${req.method} not allowed`);
     }
 
     // Check URL length
     if (req.url.length > validationConfig.maxUrlLength) {
-      return {
-        isValid: false,
-        error: createErrorResponse(
-          new Error('URL too long'),
-          { method: req.method, endpoint: req.nextUrl.pathname }
-        ),
-      };
+      return reject(414, 'URL_TOO_LONG', 'URL too long');
     }
 
     // Check headers size
     const headerSize = calculateHeadersSize(req.headers);
     if (headerSize > validationConfig.maxHeaderSize) {
-      return {
-        isValid: false,
-        error: createErrorResponse(
-          new Error('Headers too large'),
-          { method: req.method, endpoint: req.nextUrl.pathname }
-        ),
-      };
+      return reject(431, 'HEADERS_TOO_LARGE', 'Headers too large');
     }
 
     // Check content type for requests with body
     if (['POST', 'PUT', 'PATCH'].includes(req.method)) {
       const contentType = req.headers.get('content-type');
       if (contentType && !isAllowedContentType(contentType, validationConfig.allowedContentTypes)) {
-        return {
-          isValid: false,
-          error: createErrorResponse(
-            new Error('Unsupported content type'),
-            { method: req.method, endpoint: req.nextUrl.pathname }
-          ),
-        };
+        return reject(415, 'UNSUPPORTED_CONTENT_TYPE', 'Unsupported content type');
       }
 
       // Check body size
@@ -107,6 +83,21 @@ export async function validateRequest(
       ),
     };
   }
+}
+
+/**
+ * A rejected request is the client's fault, so answer with the matching 4xx
+ * status and a message that says what was wrong. Sending these through
+ * createErrorResponse turned every one of them into a generic 500.
+ */
+function reject(status: number, code: string, message: string): { isValid: false; error: Response } {
+  return {
+    isValid: false,
+    error: new Response(JSON.stringify({ error: message, code, timestamp: new Date().toISOString() }), {
+      status,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    }),
+  };
 }
 
 /**
@@ -145,13 +136,7 @@ async function validateRequestBody(
     if (contentLength) {
       const size = parseInt(contentLength, 10);
       if (isNaN(size) || size > config.maxBodySize) {
-        return {
-          isValid: false,
-          error: createErrorResponse(
-            new Error('Request body too large'),
-            { method: req.method, endpoint: req.nextUrl.pathname }
-          ),
-        };
+        return reject(413, 'BODY_TOO_LARGE', 'Request body too large');
       }
     }
 
@@ -187,13 +172,7 @@ async function validateFileUploads(
     if (contentLength) {
       const size = parseInt(contentLength, 10);
       if (size > config.maxBodySize) {
-        return {
-          isValid: false,
-          error: createErrorResponse(
-            new Error('File upload too large'),
-            { method: req.method, endpoint: req.nextUrl.pathname }
-          ),
-        };
+        return reject(413, 'BODY_TOO_LARGE', 'File upload too large');
       }
     }
 
@@ -219,36 +198,18 @@ function validateQueryParameters(req: NextRequest): { isValid: boolean; error?: 
     // Check for excessively long parameter values
     for (const [key, value] of searchParams.entries()) {
       if (key.length > 100 || value.length > 1000) {
-        return {
-          isValid: false,
-          error: createErrorResponse(
-            new Error('Query parameter too long'),
-            { method: req.method, endpoint: req.nextUrl.pathname }
-          ),
-        };
+        return reject(414, 'QUERY_TOO_LONG', 'Query parameter too long');
       }
 
       // Check for suspicious patterns
       if (containsSuspiciousPatterns(key) || containsSuspiciousPatterns(value)) {
-        return {
-          isValid: false,
-          error: createErrorResponse(
-            new Error('Invalid query parameter'),
-            { method: req.method, endpoint: req.nextUrl.pathname }
-          ),
-        };
+        return reject(400, 'INVALID_QUERY', 'Invalid query parameter');
       }
     }
 
     // Limit total number of parameters
     if (Array.from(searchParams.keys()).length > 50) {
-      return {
-        isValid: false,
-        error: createErrorResponse(
-          new Error('Too many query parameters'),
-          { method: req.method, endpoint: req.nextUrl.pathname }
-        ),
-      };
+      return reject(400, 'TOO_MANY_QUERY_PARAMS', 'Too many query parameters');
     }
 
     return { isValid: true };
